@@ -1,0 +1,38 @@
+.subckt d_flip_flop q qnot d clock w vdd gnd  
+  x11 dnot d  w vdd gnd inverter
+  x12 clocknot clock w vdd gnd inverter 
+  x2 y1   d    clocknot  w vdd gnd nand_2
+  x3 y2   dnot clocknot  w vdd gnd nand_2
+  x4 y3   y1   y4      w vdd gnd nand_2
+  x5 y4   y2   y3      w vdd gnd nand_2
+
+  x6 y5   y3   clock  w vdd gnd nand_2
+  x7 y6   y4   clock  w vdd gnd nand_2
+  x8 q    y5   qnot w vdd gnd nand_2
+  x9 qnot y6   q    w vdd gnd nand_2
+.ends d_flip_flop
+
+.subckt d_flip_flop_i q qnot d clock w vdd gnd  
+  x11 dnot d  w vdd gnd inverter
+  x12 clocknot clock w vdd gnd inverter 
+  x2 y1   d    clock     w vdd gnd nand_2
+  x3 y2   dnot clock     w vdd gnd nand_2
+  x4 y3   y1   y4      w vdd gnd nand_2
+  x5 y4   y2   y3      w vdd gnd nand_2
+
+  x6 y5   y3   clocknot  w vdd gnd nand_2
+  x7 y6   y4   clocknot  w vdd gnd nand_2
+  x8 q    y5   qnot    w vdd gnd nand_2
+  x9 qnot y6   q       w vdd gnd nand_2
+.ends d_flip_flop_i
+
+
+x101 x1 x1not x1in clock w vdd gnd d_flip_flop_i
+x102 x2 x2not x2in clock w vdd gnd d_flip_flop_i
+x103 x3 x3not x3in clock w vdd gnd d_flip_flop_i
+x104 x4 x4not x4in clock w vdd gnd d_flip_flop_i
+x105 y1 y1not y1in clock w vdd gnd d_flip_flop_i
+x106 y2 y2not y2in clock w vdd gnd d_flip_flop_i
+x107 y3 y3not y3in clock w vdd gnd d_flip_flop_i
+x108 y4 y4not y4in clock w vdd gnd d_flip_flop_i
+x109 cin cinnot cinin clock w vdd gnd d_flip_flop_i

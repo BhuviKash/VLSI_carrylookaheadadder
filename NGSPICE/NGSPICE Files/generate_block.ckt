@@ -1,0 +1,12 @@
+.subckt generate p g k x y w vdd gnd  
+  x1 p x y w vdd gnd nor_2
+  x2 g x y w vdd gnd nand_2
+  x3 k x y w vdd gnd xor
+.ends generate
+
+
+
+x1 p1 g1 k1 x1 y1 w vdd gnd generate
+x2 p2 g2 k2 x2 y2 w vdd gnd generate
+x3 p3 g3 k3 x3 y3 w vdd gnd generate
+x4 p4 g4 k4 x4 y4 w vdd gnd generate

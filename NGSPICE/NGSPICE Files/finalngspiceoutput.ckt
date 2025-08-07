@@ -1,0 +1,214 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8V
+.param LAMBDA=0.09u
+.param length={2*LAMBDA}
+.param w={6*LAMBDA}
+.global gnd vdd
+
+Vdd vdd gnd 'SUPPLY'
+
+va0 y1in gnd 1.8
+va1 y2in gnd 1.8
+va2 y3in gnd 1.8
+va3 y4in gnd 1.8
+vb0 x1in gnd 1.8
+vb1 x2in gnd 1.8
+vb2 x3in gnd 1.8
+vb3 x4in gnd 1.8
+vcin cinin gnd 0
+
+vclock clock gnd pulse 0 1.8 0ns 10ps 10ps 10ns 20ns
+
+.subckt nand_2 y a b w vdd gnd
+  M1 y a vdd vdd CMOSP W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M2 y b vdd vdd CMOSP W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M3 y a l gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M4 l b gnd gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+.ends nand_2
+
+.subckt nor_2 y a b w vdd gnd
+  M1 l a vdd vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M2 y b l vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M3 y a gnd gnd CMOSN W={w} L={length} AS={5*w*LAMBDA} 
+  + PS={10*LAMBDA+2*w} AD={5*w*LAMBDA} PD={10*LAMBDA+2*w}
+
+  M4 y b gnd gnd CMOSN W={w} L={length} AS={5*w*LAMBDA} 
+  + PS={10*LAMBDA+2*w} AD={5*w*LAMBDA} PD={10*LAMBDA+2*w}
+.ends nor_2
+
+.subckt inverter y x w vdd gnd
+  M1 y x vdd vdd CMOSP W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M2 y x gnd gnd CMOSN W={w} L={length} AS={5*w*LAMBDA} 
+  + PS={10*LAMBDA+2*w} AD={5*w*LAMBDA} PD={10*LAMBDA+2*w}
+.ends inverter
+
+.subckt xor y a b w vdd gnd  
+  x1 abar a w vdd gnd inverter
+  x2 bbar b w vdd gnd inverter
+
+  M1 l1 a vdd vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M2 y bbar l1 vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M3 l2 abar vdd vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M4 y b l2 vdd CMOSP W={4*w} L={length} AS={5*4*w*LAMBDA} 
+  + PS={10*LAMBDA+2*4*w} AD={5*4*w*LAMBDA} PD={10*LAMBDA+2*4*w}
+
+  M5 y a l3 gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M6 l3 b gnd gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M7 y abar l4 gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+
+  M8 l4 bbar gnd gnd CMOSN W={2*w} L={length} AS={5*2*w*LAMBDA} 
+  + PS={10*LAMBDA+2*2*w} AD={5*2*w*LAMBDA} PD={10*LAMBDA+2*2*w}
+.ends xor
+
+.subckt d_flip_flop q qnot d clock w vdd gnd  
+  x11 dnot d  w vdd gnd inverter
+  x12 clocknot clock w vdd gnd inverter 
+  x2 y1   d    clocknot  w vdd gnd nand_2
+  x3 y2   dnot clocknot  w vdd gnd nand_2
+  x4 y3   y1   y4      w vdd gnd nand_2
+  x5 y4   y2   y3      w vdd gnd nand_2
+
+  x6 y5   y3   clock  w vdd gnd nand_2
+  x7 y6   y4   clock  w vdd gnd nand_2
+  x8 q    y5   qnot w vdd gnd nand_2
+  x9 qnot y6   q    w vdd gnd nand_2
+.ends d_flip_flop
+
+.subckt d_flip_flop_i q qnot d clock w vdd gnd  
+  x11 dnot d  w vdd gnd inverter
+  x12 clocknot clock w vdd gnd inverter 
+  x2 y1   d    clock     w vdd gnd nand_2
+  x3 y2   dnot clock     w vdd gnd nand_2
+  x4 y3   y1   y4      w vdd gnd nand_2
+  x5 y4   y2   y3      w vdd gnd nand_2
+
+  x6 y5   y3   clocknot  w vdd gnd nand_2
+  x7 y6   y4   clocknot  w vdd gnd nand_2
+  x8 q    y5   qnot    w vdd gnd nand_2
+  x9 qnot y6   q       w vdd gnd nand_2
+.ends d_flip_flop_i
+
+.subckt generate p g k x y w vdd gnd  
+  x1 p x y w vdd gnd nor_2
+  x2 g x y w vdd gnd nand_2
+  x3 k x y w vdd gnd xor
+.ends generate
+
+x101 x1 x1not x1in clock w vdd gnd d_flip_flop_i
+x102 x2 x2not x2in clock w vdd gnd d_flip_flop_i
+x103 x3 x3not x3in clock w vdd gnd d_flip_flop_i
+x104 x4 x4not x4in clock w vdd gnd d_flip_flop_i
+x105 y1 y1not y1in clock w vdd gnd d_flip_flop_i
+x106 y2 y2not y2in clock w vdd gnd d_flip_flop_i
+x107 y3 y3not y3in clock w vdd gnd d_flip_flop_i
+x108 y4 y4not y4in clock w vdd gnd d_flip_flop_i
+x109 cin cinnot cinin clock w vdd gnd d_flip_flop_i
+
+x1 p1 g1 k1 x1 y1 w vdd gnd generate
+x2 p2 g2 k2 x2 y2 w vdd gnd generate
+x3 p3 g3 k3 x3 y3 w vdd gnd generate
+x4 p4 g4 k4 x4 y4 w vdd gnd generate
+
+x6 o1 cinnot p1 w vdd gnd nor_2
+x7 o2 o1 w vdd gnd inverter
+x8 n1 o2 g1 w vdd gnd nand_2
+
+x9 l2 p1 p2 w vdd gnd nor_2
+x10 o3 p2 g1 w vdd gnd nor_2 
+x11 o4 o3 w vdd gnd inverter
+x12 n2 o4 g2 w vdd gnd nand_2
+
+x13 l3 p2 p3 w vdd gnd nor_2
+x14 o5 p3 g2 w vdd gnd nor_2 
+x15 o6 o5 w vdd gnd inverter
+x16 n3 o6 g3 w vdd gnd nand_2
+
+x17 l4 p3 p4 w vdd gnd nor_2
+x18 o7 p4 g3 w vdd gnd nor_2 
+x55 o8 o7 w vdd gnd inverter
+x19 n4 o8 g4 w vdd gnd nand_2
+
+x20 sum1 cin k1 w vdd gnd xor
+x21 sum2 n1 k2 w vdd gnd xor
+
+x22 o9 cin l2 w vdd gnd nand_2
+x23 o10 o9 w vdd gnd inverter
+x24 c3not o10 n2 w vdd gnd nor_2
+x25 c3 c3not w vdd gnd inverter
+x26 sum3 c3 k3 w vdd gnd xor
+
+x27 o11 n1 l3 w vdd gnd nand_2
+x28 o12 o11 w vdd gnd inverter
+x29 c4not o12 n3 w vdd gnd nor_2
+x30 c4 c4not w vdd gnd inverter
+x31 sum4 c4 k4 w vdd gnd xor
+
+x32 ponot l2 l4 w vdd gnd nand_2 
+x33 o13 l4 n2 w vdd gnd nand_2
+x34 o14 o13 w vdd gnd inverter
+x35 gonot o14 n4 w vdd gnd nor_2
+
+x36 po ponot w vdd gnd inverter
+x37 go gonot w vdd gnd inverter
+
+x38 o15 cin po w vdd gnd nand_2
+x39 o16 o15 w vdd gnd inverter
+x40 coutnot go o16 w vdd gnd nor_2
+x41 cout coutnot w vdd gnd inverter
+
+x111 sum1o sum1not sum1 clock w vdd gnd d_flip_flop
+x112 sum2o sum2not sum2 clock w vdd gnd d_flip_flop
+x113 sum3o sum3not sum3 clock w vdd gnd d_flip_flop
+x114 sum4o sum4not sum4 clock w vdd gnd d_flip_flop
+x115 couto coutnoto cout clock w vdd gnd d_flip_flop
+
+C1 sum1o gnd 4ff
+C2 sum2o gnd 4ff
+C3 sum3o gnd 4ff
+C4 sum4o gnd 4ff
+C5 couto gnd 4ff
+
+
+.tran 100p 50n
+
+
+.control
+set hcopypscolor = 0 
+set color0=white 
+set color1=black 
+
+run
+set curplottitle="BHUVI 2023112015 "
+
+plot v(sum1o)
+plot v(sum2o)
+plot v(sum3o)
+plot v(sum4o)
+plot v(couto)
+plot v(clock)
+
+.endc
